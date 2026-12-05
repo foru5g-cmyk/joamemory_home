@@ -82,6 +82,8 @@
     document.title = (s.small ? s.small + ' ' : '') + s.title;
     $('barName').textContent = (s.small ? s.small + ' ' : '') + s.title; $('barMenu').textContent = m.name; $('footName').textContent = (s.small ? s.small + ' ' : '') + s.title;
     $('barVer').textContent = (st.ver || s.version) ? '지금 판 ' + (st.ver || s.version) : ''; $('barGet').href = s.installUrl || '#'; $('barGet').hidden = !s.installUrl;
+    { const mine = new URLSearchParams(location.search).get('v') || '', cur = st.ver || s.version || '', n = v => String(v).split('.').map(x => parseInt(x, 10) || 0), newer = (x, y) => { const p = n(x), q = n(y); for (let i = 0; i < Math.max(p.length, q.length); i++) if ((p[i] || 0) !== (q[i] || 0)) return (p[i] || 0) > (q[i] || 0); return false; };
+      const up = /^\d+(\.\d+){1,3}$/.test(mine) && cur && newer(cur, mine); if (up) $('barVer').textContent = '내 판 ' + mine + ' → 새 판 ' + cur; $('barVer').style.cssText = up ? 'color:#d6336c;font-weight:700' : ''; $('barGet').textContent = up ? '업데이트하기' : '설치하기'; }
     $('hSmall').textContent = s.small || ''; $('hTitle').textContent = s.title; $('hBubble').textContent = s.bubble || ''; $('hBubble').hidden = !s.bubble; $('hLead').textContent = s.lead || '';
     // 메뉴는 바뀌었을 때만 새로 그려요(누를 때마다 다시 그리면 메뉴가 깜빡여요) · 평소엔 '지금 메뉴' 표시만 옮겨요
     const key = JSON.stringify(s.menus.map(x => [x.id, x.icon, x.name])), tabs = $('tabs');
