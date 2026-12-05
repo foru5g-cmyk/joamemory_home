@@ -4,7 +4,7 @@ window.JOA_SITE = {
   "title": "조아메모리",
   "bubble": "huh",
   "lead": "크랙 롤플레이를 대신 기억해 주는 작은 도우미",
-  "version": "6.0.135",
+  "version": "6.0.137",
   "installUrl": "https://raw.githubusercontent.com/foru5g-cmyk/joahmemory/refs/heads/main/joamemory.user.js",
   "faqCats": [
     "처음",
