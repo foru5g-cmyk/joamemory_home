@@ -1,4 +1,4 @@
-window.JOA_POSTS_AT = 1796460310568;
+window.JOA_POSTS_AT = 1796460470632;
 window.JOA_POSTS = [
   {
     "id": "pmxa6331k",
@@ -13,8 +13,8 @@ window.JOA_POSTS = [
       "가족 이야기"
     ],
     "images": [
-      "img/20261205-heir-news.png",
-      "img/20261205-heir-guide2.png"
+      "img/20261205-heir-news2.png",
+      "img/20261205-heir-guide3.png"
     ],
     "pin": false,
     "at": 1796460310568
@@ -32,7 +32,7 @@ window.JOA_POSTS = [
       "가족 이야기"
     ],
     "images": [
-      "img/20261205-heir-guide2.png"
+      "img/20261205-heir-guide3.png"
     ],
     "pin": false,
     "at": 1796460310567
