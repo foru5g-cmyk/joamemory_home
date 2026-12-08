@@ -1,4 +1,4 @@
-window.JOA_POSTS_AT = 1796750551913;
+window.JOA_POSTS_AT = 1796750562547;
 window.JOA_POSTS = [
   {
     "id": "pmxeyoxrn",
@@ -6,7 +6,7 @@ window.JOA_POSTS = [
     "date": "2026-12-09",
     "icon": "💊",
     "title": "조아닥(예정)",
-    "body": "크랙 롤플이 굳는 걸 찾아서 이 방에 맞는 처방전을 숨겨 넣어 주는 조아메모리 짝꿍",
+    "body": "",
     "tags": [],
     "images": [],
     "pin": false,
