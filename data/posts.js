@@ -1,14 +1,16 @@
-window.JOA_POSTS_AT = 1796750224115;
+window.JOA_POSTS_AT = 1796750268424;
 window.JOA_POSTS = [
   {
     "id": "pmxeyoxrn",
     "menu": "tools",
     "date": "2026-12-09",
-    "icon": "💊",
+    "icon": "",
     "title": "조아닥(예정)",
     "body": "",
     "tags": [],
-    "images": [],
+    "images": [
+      "img/20261209-fjag78.png"
+    ],
     "pin": false,
     "at": 1796750224115
   },
