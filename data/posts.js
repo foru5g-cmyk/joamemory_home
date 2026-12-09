@@ -1,5 +1,17 @@
-window.JOA_POSTS_AT = 1796824458695;
+window.JOA_POSTS_AT = 1796824871856;
 window.JOA_POSTS = [
+  {
+    "id": "pmxg74wc0",
+    "menu": "tools",
+    "date": "2026-12-09",
+    "icon": "🩺",
+    "title": "조아닥",
+    "body": "롤플 방이 굳는 버릇을 찾아서 그 방에 맞는 처방전을 살짝 넣어 주는 조아메모리 자매품이에요.\nhttps://raw.githubusercontent.com/foru5g-cmyk/joahdoc/refs/heads/main/joadoc.user.js",
+    "tags": [],
+    "images": [],
+    "pin": false,
+    "at": 1796824871856
+  },
   {
     "id": "pmxfsaqzb",
     "menu": "news",
