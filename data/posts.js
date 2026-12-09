@@ -1,4 +1,4 @@
-window.JOA_POSTS_AT = 1796799950615;
+window.JOA_POSTS_AT = 1796800392238;
 window.JOA_POSTS = [
   {
     "id": "pmxfsaqzb",
@@ -13,8 +13,8 @@ window.JOA_POSTS = [
       "곧 공개"
     ],
     "images": [
-      "img/20261209-he1l8l.png",
-      "img/20261209-82uheo.png"
+      "img/20261209-420dna.png",
+      "img/20261209-1fsn44.png"
     ],
     "pin": false,
     "at": 1796799950615
