@@ -1,4 +1,4 @@
-window.JOA_POSTS_AT = 1797074959273;
+window.JOA_POSTS_AT = 1797075115654;
 window.JOA_POSTS = [
   {
     "id": "pmmxkc150p",
@@ -12,7 +12,7 @@ window.JOA_POSTS = [
       "업데이트"
     ],
     "images": [
-      "img/20261212-emotheme.png"
+      "img/20261212-joa207.png"
     ],
     "pin": false,
     "at": 1797074959273
