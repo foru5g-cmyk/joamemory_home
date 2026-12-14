@@ -1,4 +1,4 @@
-window.JOA_POSTS_AT = 1797238461399;
+window.JOA_POSTS_AT = 1797238824859;
 window.JOA_POSTS = [
   {
     "id": "pmxn1dk2f",
@@ -18,10 +18,10 @@ window.JOA_POSTS = [
     "date": "2026-12-14",
     "icon": "🧩",
     "title": "새 친구 · 조아바가 왔어요!",
-    "body": "🧩 화면 여기저기 떠 있는 확프 버튼, 이제 한 줄 바에 쏙 모아요!\n👆 왼쪽 손잡이를 톡 · 바가 열리고, 아이콘을 누르면 그 확프가 그대로 열려요\n➕ + 에서 넣고 싶은 확프만 켜요 · 켜면 원래 자리에선 숨어요\n⚪ 입력창 왼쪽 하얀 버튼도 골라 넣을 수 있어요 · 모델 · 조아 · 보내기는 그대로\n✋ 손잡이를 꾹 누른 채 끌면 왼쪽 · 오른쪽 · 높이 어디든 · 📌로 고정\n🔴 바에 넣은 확프에 새 알림이 오면 빨간 점으로 알려 줘요\n🪶 아주 가벼워요 · 확프들은 원래처럼 그대로 돌아가요\n❓ 바 맨 아래 ? 에 쓰는 법이 있어요\n\n📥 설치하기 · https://raw.githubusercontent.com/foru5g-cmyk/joahmemory/refs/heads/main/joahbar.user.js",
+    "body": "🧩 화면 여기저기 떠 있는 확프 버튼, 이제 한 줄 바에 쏙 모아요!\n👆 왼쪽 손잡이를 톡 · 바가 열리고, 아이콘을 누르면 그 확프가 그대로 열려요\n➕ + 에서 넣고 싶은 확프만 켜요 · 켜면 원래 자리에선 숨어요\n⚪ 입력창 왼쪽 하얀 버튼도 골라 넣을 수 있어요 · 오른쪽(모델 · 조아메모리 · 보내기)은 그대로\n✋ 손잡이를 꾹 누른 채 끌면 왼쪽 · 오른쪽 · 높이 어디든 · 📌로 고정\n🔴 바에 넣은 확프에 새 알림이 오면 빨간 점으로 알려 줘요\n🪶 아주 가벼워요 · 확프들은 원래처럼 그대로 돌아가요\n❓ 바 맨 아래 ? 에 쓰는 법이 있어요\n\n📥 설치하기 · https://raw.githubusercontent.com/foru5g-cmyk/joahmemory/refs/heads/main/joahbar.user.js",
     "tags": [],
     "images": [
-      "img/20261214-99phwm.png"
+      "img/20261214-iv8mfd.png"
     ],
     "pin": false,
     "at": 1797238418950
