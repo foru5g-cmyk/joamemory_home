@@ -80,16 +80,16 @@
   function renderChrome() {
     const s = site(), m = curMenu();
     document.title = (s.small ? s.small + ' ' : '') + s.title;
-    $('barName').textContent = (s.small ? s.small + ' ' : '') + s.title; $('barMenu').textContent = m.name; $('footName').textContent = (s.small ? s.small + ' ' : '') + s.title;
-    $('barVer').textContent = (st.ver || s.version) ? '지금 판 ' + (st.ver || s.version) : ''; $('barGet').href = s.installUrl || '#'; $('barGet').hidden = !s.installUrl;
+   
+    $('barVer').innerHTML = '<strong>' + esc(st.ver || s.version || '') + '</strong>'; $('barGet').href = s.installUrl || '#'; $('barGet').hidden = !s.installUrl;
     { const mine = new URLSearchParams(location.search).get('v') || '', cur = st.ver || s.version || '', n = v => String(v).split('.').map(x => parseInt(x, 10) || 0), newer = (x, y) => { const p = n(x), q = n(y); for (let i = 0; i < Math.max(p.length, q.length); i++) if ((p[i] || 0) !== (q[i] || 0)) return (p[i] || 0) > (q[i] || 0); return false; };
-      const up = /^\d+(\.\d+){1,3}$/.test(mine) && cur && newer(cur, mine); if (up) $('barVer').textContent = '내 판 ' + mine + ' → 새 판 ' + cur; $('barVer').style.cssText = up ? 'color:#d6336c;font-weight:700' : ''; $('barGet').textContent = up ? '업데이트하기' : '설치하기'; }
+      const up = /^\d+(\.\d+){1,3}$/.test(mine) && cur && newer(cur, mine); if (up) $('barVer').innerHTML = esc(mine) + ' → <strong>' + esc(cur) + '</strong>'; $('barGet').textContent = up ? '업데이트' : '설치하기'; }
     $('hSmall').textContent = s.small || ''; $('hTitle').textContent = s.title; $('hBubble').textContent = s.bubble || ''; $('hBubble').hidden = !s.bubble; $('hLead').textContent = s.lead || '';
     // 메뉴는 바뀌었을 때만 새로 그려요(누를 때마다 다시 그리면 메뉴가 깜빡여요) · 평소엔 '지금 메뉴' 표시만 옮겨요
-    const key = JSON.stringify(s.menus.map(x => [x.id, x.icon, x.name])), tabs = $('tabs');
-    if (tabs.dataset.key !== key) { tabs.dataset.key = key; tabs.innerHTML = s.menus.map(x => `<a href="#${encodeURIComponent(x.id)}" data-id="${esc(x.id)}"><u>${esc(x.icon)}</u>${esc(x.name)}</a>`).join(''); }
+    const key = JSON.stringify(s.menus.map(x => [x.id, x.name])), tabs = $('tabs');
+    if (tabs.dataset.key !== key) { tabs.dataset.key = key; tabs.innerHTML = s.menus.map(x => `<a href="#${encodeURIComponent(x.id)}" data-id="${esc(x.id)}">${esc(x.name)}</a>`).join(''); }
     tabs.querySelectorAll('a').forEach(a => { if (a.dataset.id === m.id) { if (!a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); } else a.removeAttribute('aria-current'); });
-    $('ownSet').hidden = !owner(); $('ownBtn').textContent = owner() ? '주인 나가기' : '주인 로그인';
+    $('ownSet').hidden = !owner(); $('ownBtn').textContent = owner() ? '관리자 나가기' : '관리자 로그인';
   }
   const dis = () => st.busy ? ' disabled' : '';
 
@@ -108,21 +108,21 @@
     </form>`;
   }
   function renderFeed(m) {
-    const list = sortPosts(data.POSTS.filter(p => p.menu === m.id)); let h = '<div class="tl">', yr = null;
-    if (owner()) h += `<div class="it new"><div class="day"></div><button class="dot" data-act="write" aria-label="새 글 쓰기">+</button>${st.edit ? postForm(m) : `<button data-act="write">새 글 쓰기</button>`}</div>`;
-    if (!list.length) h += `<p class="empty">아직 올라온 글이 없어요.</p>`;
-    list.slice(0, st.shown).forEach((p, i) => {
-      const d = dayParts(p.date), imgs = p.images || [];
-      if (!p.pin && yr !== null && d.y !== yr) h += `<div class="year"><span>${d.y}년</span></div>`;
+    const list = sortPosts(data.POSTS.filter(p => p.menu === m.id)); let h = '', yr = null;
+    const about = p => /조아닥/.test(p.title + (p.tags || [])) ? '조아닥' : /조아바/.test(p.title + (p.tags || [])) ? '조아바' : '조아메모리';
+    const plain = t => String(t || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim(); // 목록은 이모지 없이 한 덩어리로(글을 열면 그대로 보여요)
+    if (owner()) h += `<div class="cwrite wide">${st.edit ? postForm(m) : '<button class="btn ghost" data-act="write">+ 새 글 쓰기</button>'}</div>`;
+    if (!list.length) h += '<p class="empty">아직 올라온 글이 없어요.</p>';
+    h += '<div>';
+    list.slice(0, st.shown).forEach(p => {
+      const d = dayParts(p.date), im = (p.images || [])[0];
+      if (!p.pin && yr !== null && d.y !== yr) h += `<div class="year">${d.y}년</div>`;
       if (!p.pin) yr = d.y;
-      const same = i > 0 && list[i - 1].date === p.date && !!list[i - 1].pin === !!p.pin; // 바로 앞 글과 같은 날이면 날짜를 다시 안 써요
-      h += `<article class="it${i === 0 ? ' now' : ''}${same ? ' same' : ''}"><div class="day">${same ? '' : `<b>${d.d}</b><span>${d.m}월 · ${d.w}요일</span>`}</div><div class="dot"></div><div class="post">
-        <h2><a href="${postUrl(p)}">${p.icon ? `<u>${esc(p.icon)}</u>` : ''}${esc(p.title)}</a>${p.pin ? '<span class="pin">고정</span>' : ''}</h2>
-        ${p.body ? `<p class="clip">${linkify(p.body)}</p>` : ''}
-        ${(p.tags || []).length ? `<div class="tags">${p.tags.map((t, k) => `<i class="t${k % 5}">${esc(t)}</i>`).join('')}</div>` : ''}
-        ${imgs.length ? `<div class="shots${imgs.length > 1 ? ' many' : ''}">${imgs.map(s => `<a href="${postUrl(p)}"><img${/-(update|guide)\.png$/.test(s) ? ' class="chat"' : ''} src="${esc(fresh[s] || s)}" alt="${esc(p.title)}" loading="lazy" draggable="false"></a>`).join('')}</div>` : ''}
-        ${owner() ? `<div class="tools"><button data-act="edit" data-arg="${esc(p.id)}">고치기</button><button data-act="pin" data-arg="${esc(p.id)}">${p.pin ? '고정 풀기' : '맨 위에 고정'}</button><button data-act="del" data-arg="${esc(p.id)}">지우기</button></div>` : ''}
-      </div></article>`;
+      h += `<article class="jn"><div class="jn-k"><b>${about(p)}</b>${d.m}월 ${d.d}일</div><div>
+        <h2><a href="${postUrl(p)}">${esc(plain(String(p.title).replace(/^(업데이트 완료|새 친구) · /, '')))}</a>${p.pin ? '<span class="pin">고정</span>' : ''}</h2>
+        ${p.body ? `<p>${esc(plain(p.body))}</p>` : ''}
+        ${owner() ? `<div class="tools"><button data-act="edit" data-arg="${esc(p.id)}">고치기</button><button data-act="pin" data-arg="${esc(p.id)}">${p.pin ? '고정 풀기' : '맨 위에 고정'}</button><button data-act="del" data-arg="${esc(p.id)}">지우기</button></div>` : ''}</div>
+        ${im ? `<a class="jn-im" href="${postUrl(p)}" tabindex="-1" aria-hidden="true"><img src="${esc(fresh[im] || im)}" alt="" loading="lazy" draggable="false"></a>` : ''}</article>`;
     });
     h += '</div>';
     if (list.length > st.shown) h += `<button class="more" data-act="more">지난 글 더 보기</button>`;
@@ -163,12 +163,15 @@
   function renderCards(m) {
     const list = sortPosts(data.POSTS.filter(p => p.menu === m.id)); let h = '';
     if (owner()) h += `<div class="cwrite">${st.edit ? postForm(m) : '<button class="btn ghost" data-act="write">+ 새 카드 쓰기</button>'}</div>`;
-    const C = ['#ece6ff', '#ffe3ec', '#dff1e7', '#dcebfa', '#fff0c9', '#ffe6d6', '#e8e4f7', '#d8f1f0'];
     const url = p => (String(p.body || '').match(/https?:\/\/\S+/) || [])[0], note = p => { const u = url(p); return (u ? String(p.body).replace(u, '') : String(p.body || '')).trim(); };
     const tools = p => owner() ? `<div class="tools"><button data-act="edit" data-arg="${esc(p.id)}">고치기</button><button data-act="pin" data-arg="${esc(p.id)}">${p.pin ? '고정 풀기' : '고정'}</button><button data-act="del" data-arg="${esc(p.id)}">지우기</button></div>` : '';
-    const pins = list.filter(p => p.pin), rest = list.filter(p => !p.pin);
-    h += pins.map(p => `<a class="hero2" href="${esc(url(p) || '#')}" target="_blank" rel="noopener"><u>${esc(p.icon || '🔗')}</u><div><b>${esc(p.title)}</b>${note(p) ? `<span>${esc(note(p))}</span>` : ''}</div><i>열기</i></a>${tools(p)}`).join('');
-    h += '<div class="apps">' + rest.map((p, i) => `<div class="appi"><a href="${esc(url(p) || '#')}" target="_blank" rel="noopener"><u style="background:${C[i % C.length]}">${esc(p.icon || '🔗')}</u><b>${esc(p.title)}</b>${note(p) ? `<span>${esc(note(p))}</span>` : ''}</a>${tools(p)}</div>`).join('') + '</div>';
+    // 설치하는 것(.user.js)은 별자리 카드 · 나머지 사이트는 목록
+    const STAR = { 조아메모리: [[20, 30], [25, 9], [42, 23], [58, 23], [75, 9], [80, 30], [91, 51], [80, 72], [45, 78], [27, 93], [29, 76], [11, 62], [9, 46]], 조아닥: [[50, 88], [14, 50], [12, 28], [28, 14], [50, 28], [72, 14], [88, 28], [86, 50]], 조아바: [[12, 36], [88, 36], [88, 64], [12, 64]] }, EYE = { 조아메모리: [[38, 48], [62, 48]], 조아닥: [[50, 52]], 조아바: [[30, 50], [50, 50], [70, 50]] };
+    const SAY = { 조아닥: '방이 굳어 가는 버릇을 찾아 고쳐 줘요', 조아바: '흩어진 버튼을 한 줄로 모아 줘요' };
+    const star = t => { const P = STAR[t] || [[50, 12], [60, 40], [88, 50], [60, 60], [50, 88], [40, 60], [12, 50], [40, 40]]; return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M${P.map(q => q.join(' ')).join('L')}Z"/>${P.map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="${k % 3 ? 2 : 3}"/>`).join('')}${(EYE[t] || []).map(([x, y]) => `<circle class="y" cx="${x}" cy="${y}" r="3.6"/>`).join('')}</svg>`; };
+    const isApp = p => /\.user\.js(\?|$)/.test(url(p) || ''), apps = list.filter(isApp), sites = list.filter(p => !isApp(p)), link = p => `href="${esc(url(p) || '#')}" target="_blank" rel="noopener"`;
+    if (apps.length) h += '<div class="mk-apps">' + apps.map(p => `<div><a class="mk-app" ${link(p)}>${star(p.title)}<b>${esc(p.title)}</b><span>${esc(note(p) || SAY[p.title] || '')}</span><i>설치하기</i></a>${tools(p)}</div>`).join('') + '</div>';
+    if (sites.length) h += '<h2 class="mk-h">같이 쓰기 좋은 것</h2><div class="mk-list">' + sites.map(p => `<div><a class="mk-row" ${link(p)}><u>${esc(p.icon || '🔗')}</u><span><b>${esc(p.title)}</b>${note(p) ? `<small>${esc(note(p))}</small>` : ''}</span><i>열기</i></a>${tools(p)}</div>`).join('') + '</div>';
     if (!list.length) h += '<p class="empty">아직 올라온 글이 없어요.</p>';
     main.innerHTML = h;
   }
@@ -215,7 +218,7 @@
 
   // ── 주인: 로그인 · 설정 ──
   function loginDialog() {
-    dlg.innerHTML = `<h3>주인 로그인</h3><p>글을 올리면 GitHub 저장소에 저장돼요. 토큰은 이 기기에만 남아요.</p>
+    dlg.innerHTML = `<h3>관리자 로그인</h3><p>글을 올리면 GitHub 저장소에 저장돼요. 토큰은 이 기기에만 남아요.</p>
       <form class="form" data-form="login"><input name="repo" required value="${esc(repo())}" placeholder="저장소 (예: 아이디/저장소이름)" autocomplete="off">
       <input name="tok" type="password" required placeholder="GitHub 토큰" autocomplete="off">
       <div class="act"><button type="button" class="btn ghost" data-act="close">닫기</button><button class="btn">들어가기</button></div></form>`;
@@ -247,7 +250,7 @@
     const post = () => data.POSTS.find(p => p.id === arg), q = () => data.FAQ.find(f => f.id === arg);
     switch (act) {
       case 'more': st.shown += 10; return render();
-      case 'page': { st.page = Number(arg) || 1; render(); return scrollTo({ top: $('tabs').getBoundingClientRect().top + scrollY - 64, behavior: 'instant' }); } // 알림판: 넘기면 목록 맨 위로
+      case 'page': { st.page = Number(arg) || 1; render(); return scrollTo({ top: document.querySelector('.jh').offsetHeight, behavior: 'instant' }); } // 알림판: 넘기면 목록 맨 위로
       case 'write': st.edit = st.edit ? null : {}; st.files = []; return render();
       case 'cancel': st.edit = null; st.files = []; return render();
       case 'zoom': return zoomOpen(arg);
@@ -259,7 +262,7 @@
       case 'maker': { if (!window.JoaMaker) return toast('그림 만들기를 못 불러왔어요 · 새로고침해 주세요'); keepForm(); // 만든 그림을 글에 붙이고, 비어 있는 제목·내용·이모지·꼬리표는 채워 줘요
         return window.JoaMaker.open({ version: st.ver || site().version, date: st.edit.date || today(), kind: st.edit.menu === 'guide' ? 'guide' : 'news' }, r => { if (!st.edit) return; st.files.push({ file: r.file, url: URL.createObjectURL(r.file), spec: r.spec });
           const e = st.edit; if ((site().menus.find(x => x.id === e.menu) || {}).kind === 'stream') { render(); return toast('그림을 붙였어요 · 올리기를 누르면 같이 올라가요'); } if (!e.title) e.title = r.title; if (!e.body) e.body = r.body; if (!e.icon) e.icon = r.icon; e.tags = [...new Set([...(r.tags || []), ...(e.tags || [])])]; render(); toast('그림을 붙였어요 · 올리기를 누르면 같이 올라가요'); }); }
-      case 'edit': st.edit = { ...post() }; st.files = [...(st.edit.images || [])]; if (hash().startsWith('p-')) go('#' + encodeURIComponent(st.edit.menu)); render(); return main.querySelector('.new, .cwrite')?.scrollIntoView({ block: 'center' });
+      case 'edit': st.edit = { ...post() }; st.files = [...(st.edit.images || [])]; if (hash().startsWith('p-')) go('#' + encodeURIComponent(st.edit.menu)); render(); return main.querySelector('.cwrite')?.scrollIntoView({ block: 'center' });
       case 'pick': return b.parentElement.querySelector('[data-pick]').click();
       case 'remake': { if (!window.JoaMaker) return; keepForm(); const i = Number(arg), f = st.files[i], spec = (typeof f === 'string' ? (st.edit.specs || {})[f] || OLD_SPECS[f] : f?.spec) || { style: 'notice' }; // 칸 값이 없는 예전 그림은 공지 모양 새 판으로 열어 이 자리에 바꿔 넣어요 // 그림 만들기로 만든 그림을 그때 칸 값으로 다시 열어 고쳐요
         return window.JoaMaker.open({ version: st.ver || site().version, date: st.edit.date || today(), kind: spec.kind || (st.edit.menu === 'guide' ? 'guide' : 'news'), spec }, r => { if (!st.edit) return; st.files[i] = { file: r.file, url: URL.createObjectURL(r.file), spec: r.spec }; render(); toast('그림을 고쳤어요 · 올리기를 누르면 바뀌어요'); }); }
@@ -287,7 +290,7 @@
         s.menus.splice(Number(arg), 1); data.SITE = s; return settingsDialog(); }
     }
   });
-  $('ownBtn').addEventListener('click', () => { if (!owner()) return loginDialog(); if (!confirm('이 기기에서 주인 로그인을 풀까요?')) return; store.set(LS.tok, null); for (const n of Object.keys(FILES)) store.set('joa_c_' + n, null); st.edit = st.faqEdit = null; render(); });
+  $('ownBtn').addEventListener('click', () => { if (!owner()) return loginDialog(); if (!confirm('이 기기에서 관리자 로그인을 풀까요?')) return; store.set(LS.tok, null); for (const n of Object.keys(FILES)) store.set('joa_c_' + n, null); st.edit = st.faqEdit = null; render(); });
   $('ownSet').addEventListener('click', settingsDialog);
   // 그림을 고르거나 빼도 쓰던 글이 날아가지 않게: 글 칸 값을 st.edit에 옮겨 두고 다시 그려요
   function keepForm() { const f = main.querySelector('[data-form="post"]'); if (f) Object.assign(st.edit, { icon: f.icon.value, title: f.title.value, body: f.body.value, menu: f.menu.value, date: f.date.value, tags: f.tags.value.split(',').map(x => x.trim()).filter(Boolean) }); render(); }
@@ -302,7 +305,7 @@
     const f = e.target, kind = f.dataset.form; if (!kind) return; e.preventDefault();
     const v = n => (f.elements[n]?.value || '').trim();
     if (kind === 'login') return (async () => { const old = [repo(), tok()]; store.set(LS.repo, v('repo').replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '')); store.set(LS.tok, v('tok'));
-      try { const r = await gh(''); if (!r.permissions || !r.permissions.push) throw new Error('이 토큰으로는 쓸 수 없어요(Contents 쓰기 권한이 필요해요)'); dlg.close(); toast('주인으로 들어왔어요'); render(); }
+      try { const r = await gh(''); if (!r.permissions || !r.permissions.push) throw new Error('이 토큰으로는 쓸 수 없어요(Contents 쓰기 권한이 필요해요)'); dlg.close(); toast('관리자로 들어왔어요'); render(); }
       catch (err) { store.set(LS.repo, old[0] || null); store.set(LS.tok, old[1] || null); toast(err.message); } })();
     if (kind === 'page') { const s = JSON.parse(JSON.stringify(site())), m = s.menus.find(x => x.id === st.pageEdit); if (!m) return;
       Object.assign(m, { icon: v('icon'), name: v('name') || m.name, text: f.elements.text.value.trim(), linkName: v('linkName'), linkUrl: v('linkUrl') });
@@ -345,7 +348,7 @@
   function go(r) { if (r === route) return; history.pushState({ r }, '', location.pathname + location.search); onRoute(r); }
   function onRoute(r) { route = r; seen[curH] = { y: curY, shown: st.shown, page: st.page }; curH = r; st.pageEdit = null;
     const back = seen[curH]; st.shown = back ? back.shown : 10; st.page = back ? back.page || 1 : 1; st.edit = st.faqEdit = null; st.files = []; render();
-    const top = $('tabs').getBoundingClientRect().top + scrollY - 64;
+    const top = document.querySelector('.jh').offsetHeight;
     const jump = y => scrollTo({ top: y, behavior: 'instant' }); // 부드럽게 굴러가지 않고 그 자리에 바로
     if (back) jump(back.y); else if (hash().startsWith('p-') || scrollY > top) jump(top); // 처음 여는 글·메뉴는 메뉴 자리부터
   }
