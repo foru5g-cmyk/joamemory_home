@@ -243,6 +243,12 @@
   dialog .nwi { display:grid; gap:6px; padding-top:8px; border-top:1px dashed var(--line); }
   dialog .nwi .mb { flex:none; width:32px; height:36px; border-radius:9px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:14px; }
   dialog .jnp-w:empty { display:none; }
+  dialog .nwtab { display:flex; gap:6px; margin:6px 0 14px; }
+  dialog .nwtab button { flex:1; border:1px solid var(--line); background:#fff; border-radius:12px; padding:10px 0; font-size:15px; font-weight:700; color:var(--sub); }
+  dialog .nwtab button[aria-current] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  dialog .nwgv { font-size:14px; margin-bottom:8px; } dialog .nwgv b { color:var(--ink); }
+  dialog label.nwv { width:130px; flex:none; } dialog label.grow { flex:1; min-width:0; }
+  dialog .nwadd { width:100%; margin:4px 0; }
   dialog .jnp-w { padding:30px 0 4px; display:flex; justify-content:center; }
   .jnp { position:relative; box-sizing:border-box; width:min(290px,100%); padding:32px 20px 16px; border-radius:22px; background:#fff; color:#221E2E; box-shadow:0 14px 44px rgba(34,30,46,.24),0 0 0 1px rgba(34,30,46,.05); font-size:13px; line-height:1.55; letter-spacing:-.01em; word-break:keep-all; }
   .jnp .e { position:absolute; left:16px; top:-20px; display:flex; gap:2px; padding:5px 8px; border-radius:99px; background:#fff; box-shadow:0 4px 12px rgba(34,30,46,.14),0 0 0 1px rgba(34,30,46,.06); }

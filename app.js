@@ -245,24 +245,32 @@
     s.menus.forEach((m, i) => { m.icon = g('mi' + i); m.name = g('mn' + i) || m.name; if (m.kind === 'page') { m.text = form.elements['mt' + i].value; m.linkName = g('ml' + i); m.linkUrl = g('mu' + i); } });
     return s; };
 
-  const NEWS_TOP = ['# 조아 소식 파일 · 조아메모리·조아닥·조아바 안내창이 여기서 나와요', '# 한 줄 = 판 | 제목 | 내용', '# 그 판 이상으로 업데이트한 사람한테 한 번만 떠요 · 처음 설치한 사람한테는 예전 소식이 안 떠요', '# 글을 고쳐도 판과 순서가 같으면 이미 본 사람한테는 다시 안 떠요 · 고친 글은 10분쯤 뒤에 반영돼요', '# 「#」로 시작하는 줄은 메모라 화면에 안 나와요 · 조아홈 설정 › 확프 안내창 소식에서 고칠 수 있어요'].join('\n');
+  const NEWS_TOP = ['# 조아 소식 파일 · 조아메모리·조아닥·조아바 안내창이 여기서 나와요', '# 조아홈 관리자 › 설정 › 확프 안내창 소식에서 고쳐요', '# 한 줄 = 판 | 제목 | 내용 · 「#」 줄은 메모'].join('\n');
+  const NEWS_HEAD = { 조아메모리: '조아메모리가', 조아닥: '조아닥이', 조아바: '조아바가' }, NEWS_OK = v => /^\d+(\.\d+)+$/.test(v);
+  const newsCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
   const newsParse = txt => { const o = { 조아메모리: { e: '', items: [] }, 조아닥: { e: '', items: [] }, 조아바: { e: '', items: [] } }; let cur = null;
     for (const l of String(txt || '').split(/\r?\n/)) { const t = l.trim(); if (!t || t[0] === '#') continue; const h = t.match(/^\[(.+)\]$/); if (h) { cur = o[h[1].trim()] || (o[h[1].trim()] = { e: '', items: [] }); continue; } if (!cur) continue;
       const e = t.match(/^이모지\s*[:：]\s*(.+)$/); if (e) { cur.e = e[1].trim(); continue; } const p = t.split('|').map(x => x.trim()); if (p.length >= 3) cur.items.push({ v: p[0], t: p[1], b: p.slice(2).join(' | ') }); }
+    for (const x of Object.values(o)) { x.v = x.items.map(i => i.v).filter(NEWS_OK).sort(newsCmp).pop() || ''; x.old = x.items.filter(i => i.v !== x.v); x.items = x.items.filter(i => i.v === x.v); }
     return o; };
   const newsLine = s => String(s || '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '｜').trim();
-  const newsText = o => [NEWS_TOP, ...Object.entries(o).flatMap(([n, x]) => ['', '[' + n + ']', '이모지: ' + newsLine(x.e), ...x.items.filter(i => newsLine(i.v) && newsLine(i.t)).map(i => [i.v, i.t, i.b].map(newsLine).join(' | '))]), ''].join('\n');
-  const NEWS_HEAD = { 조아메모리: '조아메모리가', 조아닥: '조아닥이', 조아바: '조아바가' };
-  function newsKeep() { const f = dlg.querySelector('[data-form="news"]'); if (!f || !st.news) return; Object.entries(st.news).forEach(([n, x], k) => { const g = name => f.elements[name]; if (g('e' + k)) x.e = g('e' + k).value; x.items.forEach((it, i) => { for (const c of ['v', 't', 'b']) { const el = g(c + k + '_' + i); if (el) it[c] = el.value; } }); }); }
+  const newsText = o => [NEWS_TOP, ...Object.entries(o).flatMap(([n, x]) => ['', '[' + n + ']', '이모지: ' + newsLine(x.e), ...[...x.old, ...x.items.map(i => ({ ...i, v: x.v }))].filter(i => NEWS_OK(newsLine(i.v)) && newsLine(i.t)).map(i => [i.v, i.t, i.b].map(newsLine).join(' | '))]), ''].join('\n');
+  function newsKeep() { const f = dlg.querySelector('[data-form="news"]'), x = st.news?.[st.newsTab]; if (!f || !x) return; x.v = f.elements.v.value.trim(); x.e = f.elements.e.value; x.items.forEach((it, i) => { it.t = f.elements['t' + i]?.value ?? it.t; it.b = f.elements['b' + i]?.value ?? it.b; }); }
+  const newsPrevHtml = (n, x) => { const items = x.items.filter(i => i.t.trim()); return items.length ? `<div class="jnp">${x.e.trim() ? `<div class="e">${x.e.trim().split(/\s+/).slice(0, 5).map(i => `<i>${esc(i)}</i>`).join('')}</div>` : ''}<h4>${esc(NEWS_HEAD[n] + ' 새로워졌어요')}</h4><ul>${items.map(i => `<li><b>${esc(i.t)}</b>${esc(i.b)}</li>`).join('')}</ul><span class="ok">알겠어요</span></div>` : '<p class="hint">아직 소식이 없어요</p>'; };
+  const NEWS_SRC = { 조아메모리: 'foru5g-cmyk/joahmemory/main/joamemory.user.js', 조아닥: 'foru5g-cmyk/joahdoc/main/joadoc.user.js', 조아바: 'foru5g-cmyk/joahmemory/main/joahbar.user.js' };
+  const newsGit = async () => { st.newsGit = {}; await Promise.all(Object.entries(NEWS_SRC).map(async ([n, p]) => { try { const t = await (await fetch('https://raw.githubusercontent.com/' + p + '?t=' + Date.now(), { cache: 'no-store' })).text(); st.newsGit[n] = (t.match(/@version\s+(\S+)/) || [])[1] || ''; } catch (_) {} })); };
   function newsDialog() {
-    dlg.innerHTML = `<h3>확프 안내창 소식</h3><p>저장하면 10분쯤 뒤 확프 안내창에 반영돼요. 적힌 판 이상으로 업데이트한 사람한테 한 번만 떠요. 판과 순서가 같으면 글을 고쳐도 이미 본 사람한테는 다시 안 떠요.</p><form class="form" data-form="news">${Object.entries(st.news).map(([n, x], k) => `<fieldset class="nws"><legend>${esc(n)}</legend><label>이모지<input name="e${k}" value="${esc(x.e)}" placeholder="🩺 💊 🐰 🌷"></label>
-      ${x.items.map((it, i) => `<div class="nwi"><div class="row"><input name="v${k}_${i}" value="${esc(it.v)}" placeholder="판" inputmode="decimal" style="width:96px;flex:none"><input class="grow" name="t${k}_${i}" value="${esc(it.t)}" placeholder="제목"><button type="button" class="mb" data-act="newsdel" data-arg="${k},${i}" aria-label="이 소식 빼기">✕</button></div><textarea name="b${k}_${i}" rows="2" placeholder="내용">${esc(it.b)}</textarea></div>`).join('')}
-      <div class="madd"><button type="button" data-act="newsadd" data-arg="${k}">+ 소식 추가</button><button type="button" data-act="newsprev" data-arg="${k}">미리 보기</button></div><div class="jnp-w" data-prev="${k}"></div></fieldset>`).join('')}
+    const n = st.newsTab, x = st.news[n], gv = (st.newsGit || {})[n] || '';
+    dlg.innerHTML = `<h3>확프 안내창 소식</h3><div class="nwtab">${Object.keys(st.news).map(k => `<button type="button" data-act="newstab" data-arg="${esc(k)}"${k === n ? ' aria-current="true"' : ''}>${esc(k)}</button>`).join('')}</div>
+      <form class="form" data-form="news"><p class="nwgv">깃허브 지금 판 <b>${esc(gv || '못 읽음')}</b>${x.v ? ' · 지금 소식은 ' + esc(x.v) + '판' : ''}</p><div class="row"><label class="nwv">이 소식 판<input name="v" value="${esc(x.v)}" placeholder="${esc(gv || '0.3.339')}" inputmode="decimal"></label><label class="grow">이모지<input name="e" value="${esc(x.e)}" placeholder="🩺 💊 🐰 🌷"></label></div>
+      ${x.items.map((it, i) => `<div class="nwi"><div class="row"><input class="grow" name="t${i}" value="${esc(it.t)}" placeholder="제목"><button type="button" class="mb" data-act="newsdel" data-arg="${i}" aria-label="이 줄 빼기">✕</button></div><textarea name="b${i}" rows="2" placeholder="내용">${esc(it.b)}</textarea></div>`).join('')}
+      <button type="button" class="btn ghost nwadd" data-act="newsadd">+ 줄 추가</button>
+      <p class="hint">판을 이번 업데이트 판으로 바꾸면, 그 판으로 업데이트한 사람한테 한 번 떠요 · 판을 그대로 두고 글만 고치면 이미 본 사람한테는 다시 안 떠요</p>
+      <div class="jnp-w" data-prev>${newsPrevHtml(n, x)}</div>
       <div class="act"><button type="button" class="btn ghost" data-act="close">닫기</button><button class="btn">저장</button></div></form>`;
     if (!dlg.open) dlg.showModal();
   }
-  function newsPrev(k) { newsKeep(); const [n, x] = Object.entries(st.news)[k] || [], box = dlg.querySelector(`[data-prev="${k}"]`); if (!x || !box) return; const items = x.items.filter(i => i.t.trim());
-    box.innerHTML = items.length ? `<div class="jnp">${x.e.trim() ? `<div class="e">${x.e.trim().split(/\s+/).slice(0, 5).map(i => `<i>${esc(i)}</i>`).join('')}</div>` : ''}<h4>${esc((NEWS_HEAD[n] || n) + ' 새로워졌어요')}</h4><ul>${items.map(i => `<li><b>${esc(i.t)}</b>${esc(i.b)}</li>`).join('')}</ul><span class="ok">알겠어요</span></div>` : '<p class="hint">보여 줄 소식이 없어요</p>'; }
+  dlg.addEventListener('input', e => { if (!e.target.closest('[data-form="news"]')) return; newsKeep(); const p = dlg.querySelector('[data-prev]'); if (p) p.innerHTML = newsPrevHtml(st.newsTab, st.news[st.newsTab]); });
 
   // ── 누르기 ──
   document.addEventListener('click', e => {
@@ -276,10 +284,10 @@
       case 'zoom': return zoomOpen(arg);
       case 'like': { const l = likes(); l.has(arg) ? l.delete(arg) : l.add(arg); try { localStorage.setItem('joa_like', JSON.stringify([...l])); } catch (_) {} const b = e.target.closest('[data-act="like"]'); if (!b) return render(); b.setAttribute('aria-pressed', l.has(arg)); b.textContent = l.has(arg) ? '♥' : '♡'; return; } // 그 하트만 바꿔요(화면을 다시 그리면 그림이 깜빡여요)
       case 'sfplain': { const s = JSON.parse(JSON.stringify(site())), mm = s.menus.find(x => x.id === arg); if (!mm) return; mm.plain = !mm.plain; return work(async () => { await saveData('SITE', s, '피드 색 바꿈: ' + mm.name); }, mm.plain ? '색 없이 보여요' : '색 카드로 보여요'); }
-      case 'newsedit': return (async () => { try { const cur = await gh('/contents/data/news.txt', { ok404: true }); st.news = newsParse(cur ? new TextDecoder().decode(Uint8Array.from(atob(String(cur.content).replace(/\s/g, '')), c => c.charCodeAt(0))) : ''); newsDialog(); } catch (err) { toast(err.message || '소식 파일을 못 읽었어요'); } })();
-      case 'newsadd': { newsKeep(); const x = Object.values(st.news)[Number(arg)]; if (!x) return; const last = x.items.map(i => i.v).filter(v => /^\d+(\.\d+)+$/.test(v)).pop() || ''; x.items.push({ v: last, t: '', b: '' }); return newsDialog(); }
-      case 'newsdel': { newsKeep(); const [k, i] = String(arg).split(',').map(Number), x = Object.values(st.news)[k]; if (!x) return; x.items.splice(i, 1); return newsDialog(); }
-      case 'newsprev': return newsPrev(Number(arg));
+      case 'newsedit': return (async () => { try { const cur = await gh('/contents/data/news.txt', { ok404: true }); st.news = newsParse(cur ? new TextDecoder().decode(Uint8Array.from(atob(String(cur.content).replace(/\s/g, '')), c => c.charCodeAt(0))) : ''); await newsGit(); st.newsTab = st.newsTab || '조아메모리'; newsDialog(); } catch (err) { toast(err.message || '소식 파일을 못 읽었어요'); } })();
+      case 'newstab': newsKeep(); st.newsTab = arg; return newsDialog();
+      case 'newsadd': newsKeep(); st.news[st.newsTab].items.push({ t: '', b: '' }); return newsDialog();
+      case 'newsdel': newsKeep(); st.news[st.newsTab].items.splice(Number(arg), 1); return newsDialog();
       case 'pageedit': st.pageEdit = arg; return render();
       case 'pagecancel': st.pageEdit = null; return render();
       case 'emo': { const f = main.querySelector('[data-form="post"]'); if (f) { f.icon.value = arg; f.querySelectorAll('[data-act="emo"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.arg === arg && !!arg)); } return; } // 이모지 고르기: 누르면 왼쪽 칸에 들어가요
@@ -335,7 +343,7 @@
       Object.assign(m, { icon: v('icon'), name: v('name') || m.name, text: f.elements.text.value.trim(), linkName: v('linkName'), linkUrl: v('linkUrl') });
       if (m.linkUrl && !/^https?:\/\//.test(m.linkUrl)) return toast('버튼 주소는 https:// 로 시작해야 해요');
       return work(async () => { await saveData('SITE', s, '안내 고침: ' + m.name); st.pageEdit = null; }, '저장했어요 · 1분쯤 뒤 모두에게 보여요'); }
-    if (kind === 'news') { newsKeep(); const bad = Object.entries(st.news).flatMap(([n, x]) => x.items.filter(i => (i.t.trim() || i.b.trim()) && (!/^\d+(\.\d+)+$/.test(i.v.trim()) || !i.t.trim())).map(() => n)); if (bad.length) return toast(bad[0] + ' 소식에 판(예: 0.3.339)이나 제목이 비었어요');
+    if (kind === 'news') { newsKeep(); for (const [n, x] of Object.entries(st.news)) { x.items = x.items.filter(i => i.t.trim() || i.b.trim()); if (x.items.some(i => !i.t.trim())) return toast(n + ' · 제목이 빈 줄이 있어요'); if (x.items.length && !NEWS_OK(x.v)) return toast(n + ' · 이 소식 판을 0.3.339처럼 적어 주세요'); }
       return work(async () => { await putFile('data/news.txt', textB64(newsText(st.news)), '확프 안내창 소식 고침'); dlg.close(); }, '저장했어요 · 10분쯤 뒤 안내창에 반영돼요'); }
     if (kind === 'site') { const s = readSite(f); if (!s.title) return toast('이름을 적어 주세요'); return work(async () => { await saveData('SITE', s, '설정 바꿈'); dlg.close(); }, '저장했어요 · 1분쯤 뒤 모두에게 보여요'); }
     if (kind === 'faq') { const item = { id: st.faqEdit.id || 'f' + Date.now().toString(36), q: v('q'), a: f.elements.a.value.trim(), cat: v('cat'), pin: !!st.faqEdit.pin };
