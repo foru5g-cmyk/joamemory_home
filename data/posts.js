@@ -1,4 +1,4 @@
-window.JOA_POSTS_AT = 1797238824859;
+window.JOA_POSTS_AT = 1797594375993;
 window.JOA_POSTS = [
   {
     "id": "pmxn1dk2f",
@@ -960,7 +960,7 @@ window.JOA_POSTS = [
       "로그"
     ],
     "images": [],
-    "pin": false
+    "pin": true
   },
   {
     "id": "t-logjoah",
