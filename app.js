@@ -228,7 +228,7 @@
   function settingsDialog() {
     const s = site(), f = (n, l, v) => `<label>${l}<input name="${n}" value="${esc(v || '')}"></label>`;
     dlg.innerHTML = `<h3>설정</h3><p>바꾼 뒤 저장하면 1분쯤 뒤 모두에게 보여요.</p><form class="form" data-form="site">
-      ${f('small', '작은 윗말', s.small)}${f('title', '이름', s.title)}${f('bubble', '말풍선', s.bubble)}${f('lead', '한 줄 소개', s.lead)}${f('version', '지금 판', s.version)}${f('installUrl', '설치 주소', s.installUrl)}
+      ${f('small', '작은 윗말', s.small)}${f('title', '이름', s.title)}${f('bubble', '말풍선', s.bubble)}${f('lead', '한 줄 소개', s.lead)}${f('installUrl', '설치 주소', s.installUrl)}
       ${f('faqCats', '질문 갈래 (쉼표로 나눠요)', (s.faqCats || []).join(', '))}
       <label>메뉴 (이모지 · 이름 · 종류 · 순서)</label>
       ${s.menus.map((m, i) => `<div class="mrow"><input name="mi${i}" value="${esc(m.icon)}" maxlength="4" aria-label="이모지"><input name="mn${i}" value="${esc(m.name)}" required aria-label="메뉴 이름"><em class="mk2">${MENU_KIND[m.kind] || ''}</em><button type="button" class="mb" data-act="menumv" data-arg="${i},-1"${i ? '' : ' disabled'} aria-label="위로">↑</button><button type="button" class="mb" data-act="menumv" data-arg="${i},1"${i < s.menus.length - 1 ? '' : ' disabled'} aria-label="아래로">↓</button><button type="button" class="mb" data-act="menudel" data-arg="${i}" aria-label="빼기">✕</button></div>
@@ -240,7 +240,7 @@
     if (!dlg.open) dlg.showModal();
   }
   const readSite = form => { const g = n => (form.elements[n]?.value || '').trim(), s = JSON.parse(JSON.stringify(site()));
-    for (const k of ['small', 'title', 'bubble', 'lead', 'version', 'installUrl']) s[k] = g(k);
+    for (const k of ['small', 'title', 'bubble', 'lead', 'installUrl']) s[k] = g(k); // 지금 판은 스크립트 @version을 읽어 보여 줘서 칸을 뺌
     s.faqCats = g('faqCats').split(',').map(x => x.trim()).filter(Boolean);
     s.menus.forEach((m, i) => { m.icon = g('mi' + i); m.name = g('mn' + i) || m.name; if (m.kind === 'page') { m.text = form.elements['mt' + i].value; m.linkName = g('ml' + i); m.linkUrl = g('mu' + i); } });
     return s; };
