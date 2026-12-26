@@ -1,5 +1,26 @@
-window.JOA_POSTS_AT = 1797594379976;
+window.JOA_POSTS_AT = 1798256592627;
 window.JOA_POSTS = [
+  {
+    "id": "pmy3vjn5f",
+    "menu": "news",
+    "date": "2026-12-26",
+    "icon": "🔍",
+    "title": "업데이트 완료 · 조아닥 쉬운 말로",
+    "body": "🔍 조아닥 0.3.410 · 모르는 지문을 드래그하면 쉬운 말로 풀어 줘요!\n\n🏃 무슨 장면인지 졸라맨으로 그려 줘요 · 동물이랑 물건도 같이 나와요\n💬 무슨 뜻인지 쉽게 풀고, 답장 방향도 세 가지 알려 줘요\n⚙️ 설정 › 쉬운 말로에서 모델을 따로 골라요 · 제일 싼 걸로 충분해요\n\n👆 조아닥 맨 위 돋보기 › 글 드래그 › 옆에 뜨는 작은 돋보기\n⚠️ AI 설명이라 틀릴 수 있어요 · 그림이 엉성해도 귀엽게 봐 주세요\n\n📥 업데이트 · https://raw.githubusercontent.com/foru5g-cmyk/joahdoc/refs/heads/main/joadoc.user.js",
+    "tags": [
+      "조아닥",
+      "업데이트"
+    ],
+    "images": [
+      "img/20261226-easy1.png",
+      "img/20261226-easy2.png",
+      "img/20261226-easy3.png",
+      "img/20261226-easy4.png",
+      "img/20261226-easy5.png"
+    ],
+    "pin": false,
+    "at": 1798256592627
+  },
   {
     "id": "pmxn1dk2f",
     "menu": "tools",
