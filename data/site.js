@@ -1,4 +1,4 @@
-window.JOA_SITE_AT = 1797594288050;
+window.JOA_SITE_AT = 1798422177393;
 window.JOA_SITE = {
   "small": "랙시들의",
   "title": "조아메모리",
@@ -8,6 +8,7 @@ window.JOA_SITE = {
   "installUrl": "https://raw.githubusercontent.com/foru5g-cmyk/joahmemory/refs/heads/main/joamemory.user.js",
   "faqCats": [
     "처음",
+    "클라우드",
     "기억",
     "기능",
     "오류",
