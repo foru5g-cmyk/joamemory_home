@@ -89,7 +89,7 @@
     const key = JSON.stringify(s.menus.map(x => [x.id, x.name])), tabs = $('tabs');
     if (tabs.dataset.key !== key) { tabs.dataset.key = key; tabs.innerHTML = s.menus.map(x => `<a href="#${encodeURIComponent(x.id)}" data-id="${esc(x.id)}">${esc(x.name)}</a>`).join(''); }
     tabs.querySelectorAll('a').forEach(a => { if (a.dataset.id === m.id) { if (!a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); } else a.removeAttribute('aria-current'); });
-    $('ownSet').hidden = !owner(); $('ownBtn').textContent = owner() ? '관리자 나가기' : '관리자 로그인';
+    $('ownSet').hidden = $('ownNews').hidden = !owner(); $('ownBtn').textContent = owner() ? '관리자 나가기' : '관리자 로그인';
   }
   const dis = () => st.busy ? ' disabled' : '';
 
@@ -234,7 +234,6 @@
       ${s.menus.map((m, i) => `<div class="mrow"><input name="mi${i}" value="${esc(m.icon)}" maxlength="4" aria-label="이모지"><input name="mn${i}" value="${esc(m.name)}" required aria-label="메뉴 이름"><em class="mk2">${MENU_KIND[m.kind] || ''}</em><button type="button" class="mb" data-act="menumv" data-arg="${i},-1"${i ? '' : ' disabled'} aria-label="위로">↑</button><button type="button" class="mb" data-act="menumv" data-arg="${i},1"${i < s.menus.length - 1 ? '' : ' disabled'} aria-label="아래로">↓</button><button type="button" class="mb" data-act="menudel" data-arg="${i}" aria-label="빼기">✕</button></div>
         ${m.kind === 'page' ? `<textarea name="mt${i}" placeholder="안내 글">${esc(m.text || '')}</textarea><div class="row"><input class="grow" name="ml${i}" value="${esc(m.linkName || '')}" placeholder="버튼 이름"><input class="grow" name="mu${i}" value="${esc(m.linkUrl || '')}" placeholder="버튼 주소"></div>` : ''}`).join('')}
       <div class="madd"><span>+ 메뉴 추가</span>${[['feed', '📮 글'], ['stream', '🗒️ 피드'], ['cards', '🧰 카드'], ['page', '📄 안내'], ...(s.menus.some(m => m.kind === 'faq') ? [] : [['faq', '💬 질문']])].map(([k, n]) => `<button type="button" data-act="menuadd" data-arg="${k}">${n}</button>`).join('')}</div>
-      <button type="button" class="btn ghost" data-act="newsedit" style="width:100%;margin:10px 0 4px">📢 확프 안내창 소식 고치기</button>
       <p class="hint">글: 날짜 순 게시판 · 카드: 링크 카드 · 안내: 글 한 장과 버튼 · 질문: 자주 묻는 것</p>
       <div class="act"><button type="button" class="btn ghost" data-act="close">닫기</button><button class="btn">저장</button></div></form>`;
     if (!dlg.open) dlg.showModal();
@@ -245,7 +244,7 @@
     s.menus.forEach((m, i) => { m.icon = g('mi' + i); m.name = g('mn' + i) || m.name; if (m.kind === 'page') { m.text = form.elements['mt' + i].value; m.linkName = g('ml' + i); m.linkUrl = g('mu' + i); } });
     return s; };
 
-  const NEWS_TOP = ['# 조아 소식 파일 · 조아메모리·조아닥·조아바 안내창이 여기서 나와요', '# 조아홈 관리자 › 설정 › 확프 안내창 소식에서 고쳐요', '# 한 줄 = 판 | 제목 | 내용 · 「#」 줄은 메모'].join('\n');
+  const NEWS_TOP = ['# 조아 소식 파일 · 조아메모리·조아닥·조아바 안내창이 여기서 나와요', '# 조아홈 맨 위 「알림창」에서 고쳐요(관리자만 보임)', '# 한 줄 = 판 | 제목 | 내용 · 「#」 줄은 메모'].join('\n');
   const NEWS_HEAD = { 조아메모리: '조아메모리가', 조아닥: '조아닥이', 조아바: '조아바가' }, NEWS_OK = v => /^\d+(\.\d+)+$/.test(v);
   const newsCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
   const newsParse = txt => { const o = { 조아메모리: { e: '', items: [] }, 조아닥: { e: '', items: [] }, 조아바: { e: '', items: [] } }; let cur = null;
