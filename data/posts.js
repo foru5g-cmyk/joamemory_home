@@ -1,5 +1,22 @@
-window.JOA_POSTS_AT = 1798256592627;
+window.JOA_POSTS_AT = 1798876699784;
 window.JOA_POSTS = [
+  {
+    "id": "pmye4qow8",
+    "menu": "news",
+    "date": "2027-01-02",
+    "icon": "🧩",
+    "title": "업데이트 완료 · 모드 마켓",
+    "body": "🧩 조아메모리 6.0.473 · 랙시들이 만든 모드를 골라 받아요!\n\n🌙 첫 모드 「조아 테마 커스텀」 · 배경색·글씨 밝기·이모지를 내 취향대로\n🖤 켜면 검정 테마로 알아서 바뀌고, 끄면 쓰던 테마로 돌아와요\n🔄 모드가 새로 나오면 새로고침할 때 자동으로 업데이트돼요\n🏷️ 만든 사람과 버전이 모드에 보여요\n🍼 고정 설정에 미레나 같은 피임 시술을 적어 두면 임신이 안 돼요\n\n📍 모드 › 🧩 모드 마켓 들어가기 › 받기\n\n📥 업데이트 · https://raw.githubusercontent.com/foru5g-cmyk/joahmemory/refs/heads/main/joamemory.user.js",
+    "tags": [
+      "조아메모리",
+      "업데이트"
+    ],
+    "images": [
+      "img/20270102-modmarket.png"
+    ],
+    "pin": false,
+    "at": 1798876699784
+  },
   {
     "id": "pmy3vjn5f",
     "menu": "news",
